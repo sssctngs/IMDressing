@@ -11,12 +11,12 @@ CameraBtn.addEventListener("click", () => {
     canvas.height = webcamVideo.videoHeight;
     canvas.getContext("2d").drawImage(webcamVideo, 0, 0);
     
-    const link = document.createElement("a");
-    link.download = "photo.png";
-    link.href = canvas.toDataURL("image/png");
-    link.click();
+    // const link = document.createElement("a");
+    // link.download = "photo.png";
+    // link.href = canvas.toDataURL("image/png");
+    // link.click();
 
-    const ReplaceCam = document.getElementById("CameraFrame");
+    const ReplaceCam = document.getElementById("webcamVideo");
     const ReplaceBtn = document.getElementById("CameraBtn");
     ReplaceCam.replaceWith(canvas);
     ReplaceBtn.remove();
