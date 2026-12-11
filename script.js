@@ -16,7 +16,7 @@ CameraBtn.addEventListener("click", () => {
     link.href = canvas.toDataURL("image/png");
     link.click();
 
-    const ReplaceCam = document.getElementById("Test");
+    const ReplaceCam = document.getElementById("CameraFrame");
     const ReplaceBtn = document.getElementById("CameraBtn");
     ReplaceCam.replaceWith(canvas);
     ReplaceBtn.remove();
