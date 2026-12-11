@@ -1,0 +1,105 @@
+body{
+    font-family: Arial, sans-serif;
+    background-color: #e8edff;
+    margin: 0;
+    padding: 0;
+    padding-bottom: 70px;
+}
+.header{
+    background-color: #8894ff;
+    color: white;
+    padding: 1rem 5%;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+    font-family: Arial, sans-serif;
+    
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 0.5rem;
+}
+.Name{
+    font-size: 30px;
+    font-weight: bold;
+
+}
+.Cameraframe{
+    width: 50%;
+    height: auto;
+    display: block;
+    margin: 15px auto 0;
+    background-color: rgb(255, 255, 255);
+    padding: 25px 10px;
+    border-radius: 15px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+.WebCam{
+    width: 50%;
+    height: auto;
+    margin: 0 auto 50px;
+    border:none;
+    border-radius: 25px;
+    display: block;
+}
+.CameraBtn{
+    background-color: #000000;
+    color: white;
+    padding: 15px 20px;
+    border: none;
+    border-radius: 5px;
+    display: block;
+    margin: 15px auto 0;
+    cursor: pointer;
+}
+.About{
+    font-weight: bold;
+    font-size: 2em;
+    color: white;
+    text-decoration: none;
+    padding: 10px;
+}
+.container{
+    padding: 5px;
+    margin-left: 5px;
+    text-align: left;
+}
+.container button{
+    background-color: #4CAF50;
+    color: white;
+}
+.bottom{
+    position: fixed;
+    display: flex;
+
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background-color: #8894ff;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+.footerbtn{
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    text-decoration: none;
+    font-size: 25px;
+    font-family: Arial, sans-serif;
+}
+.footerbtn + footerbtn{
+   border-left: 2px solid white;
+}
+
+.divider{
+    width: 5px;
+    height: 75%;
+    background-color: white;
+    align-self: center;
+    border-radius: 1px;
+}
