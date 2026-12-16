@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>ImDress</title>
+</head>
+
+<body>
+    <div class="header">
+        <div class="Name">I'M Dressing Up</div>
+        <a href="DressUS.html" class = "About" target="_blank">About Us</a>
+    </div>
+    <div class="Middle">
+        <div class="Cameraframe">
+            <div class="CamView">
+                <video id="webcamVideo" class = "WebCam" autoplay playsinline></video>
+                <div class="CamOverlay"></div>
+            </div>
+            <div class="DressUp Off">
+                <div class="Arrows">
+                    <button class="Arrow Left" aria-label="Previous shirt"></button>
+                    <button class="Arrow Left" aria-label="Previous leggings"></button>
+                    <button class="Arrow Left" aria-label="Previous shoes"></button>
+                </div>
+                <div class="Figure">
+                    <img class="Layer Shirt" alt="Shirt">
+                    <img class="Layer Leggings" alt="Leggings">
+                    <img class="Layer Shoes" alt="Shoes">
+                </div>
+                <div class="Arrows">
+                    <button class="Arrow Right" aria-label="Next shirt"></button>
+                    <button class="Arrow Right" aria-label="Next leggings"></button>
+                    <button class="Arrow Right" aria-label="Next shoes"></button>
+                </div>
+            </div>
+            <button class="CameraBtn" id="CameraBtn">Take a Photo</button>
+            <button class="CameraBtn" id="SendBtn" hidden>Send</button>
+        </div>
+    </div>
+    <footer class="bottom">
+        <a href="index.html" class="footerbtn">Home</a>
+        <div class="divider"></div>
+        <a href="DressAni.html" class="footerbtn Animation">Animation</a>
+    </footer>
+    <div class="SendMsg" id="SendMsg"></div>
+    <script src="script.js" defer></script>
+    <script type="module" src="send.js"></script>
+</body>
+</html>
