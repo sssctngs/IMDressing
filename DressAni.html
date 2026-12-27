@@ -51,6 +51,18 @@
             transform: translateX(-50%);
             border-radius: 50%;
         }
+        /* Bird: box matches Bird/Bird.png (579x630); body 30% smaller than the last version, face 20% bigger */
+        .Char.Bird {
+            height: 17.64%;     /* 25.2% * 0.7 */
+            aspect-ratio: 579 / 630;
+        }
+        .Char.Bird .Face {
+            top: 29.048%;
+            left: 74.093%;
+            width: 53.293%;     /* 31.0875% * 1.2 / 0.7: face 20% bigger on screen, bird 30% smaller */
+            transform: translate(-50%, -50%);
+            z-index: 2;
+        }
         #Msg {
             position: absolute;
             top: 8px;
@@ -85,6 +97,9 @@
             .Char {
                 height: 40.5%;  /* 45% * 0.9 */
             }
+            .Char.Bird {
+                height: 22.68%; /* 32.4% * 0.7 */
+            }
         }
     </style>
 </head>
@@ -118,6 +133,8 @@
         const LAYERS = [["shoes", "Shoes", 1], ["leggings", "Leg", 2], ["clothes", "Shirt", 3]];
         const PRESET = /^[12]$/;                           
         const FACE = /^data:image\/(webp|png);base64,/;  
+        const BIRD_COLOR = /^(blue|orange)$/;
+        const BIRD_IMAGES = { orange: "Bird/Bird.png", blue: "Bird/Bird 2.png" };
         /*Two walking lines: bottom = how far up from the stage floor, z = front/back order*/
         const LANES = [
             { bottom: "0", z: 1 },                    // front line
@@ -138,25 +155,45 @@
             if (chars.has(id)) return;
             // Ignore anything that is not what page 1 writes.
             if (!FACE.test(data.face) || data.face.length > 900000) return;
+            // Old documents have no type and are pirates.
+            const type = data.type || "pirate";
+            if (type === "bird") {
+                if (!BIRD_COLOR.test(data.color)) return;
+            } else if (type !== "pirate") return;
 
             const el = document.createElement("div");
             el.className = "Char";
-            const lane = LANES[Math.floor(Math.random() * LANES.length)];
-            el.style.bottom = lane.bottom;
-            el.style.zIndex = lane.z;
+            if (type === "bird") el.classList.add("Bird");
+            if (type === "bird") {
+                el.style.top = "25px";   /* birds fly near the top: 25px below the header */
+                el.style.bottom = "auto";
+                el.style.zIndex = 1;
+            } else {
+                const lane = LANES[Math.floor(Math.random() * LANES.length)];
+                el.style.bottom = lane.bottom;
+                el.style.zIndex = lane.z;
+            }
 
             const face = new Image();
             face.className = "Face";
             face.src = data.face;
             el.appendChild(face);
 
-            for (const [field, file, z] of LAYERS) {
-                if (!PRESET.test(String(data[field]))) continue;
-                const img = new Image();
-                img.className = "Body";
-                img.style.zIndex = z;
-                img.src = file + "/" + file + " " + data[field] + ".png";
-                el.appendChild(img);
+            if (type === "bird") {
+                const body = new Image();
+                body.className = "Body Bird";
+                body.style.zIndex = 1;
+                body.src = BIRD_IMAGES[data.color];
+                el.appendChild(body);
+            } else {
+                for (const [field, file, z] of LAYERS) {
+                    if (!PRESET.test(String(data[field]))) continue;
+                    const img = new Image();
+                    img.className = "Body";
+                    img.style.zIndex = z;
+                    img.src = file + "/" + file + " " + data[field] + ".png";
+                    el.appendChild(img);
+                }
             }
 
             stage.appendChild(el);

@@ -33,12 +33,23 @@ btn.addEventListener("click", async () => {
     }
     btn.disabled = true;
     msg.textContent = "Sending...";
-    try {
-        await addDoc(collection(db, "characters"), {
+    const bird = document.querySelector(".DressUp").classList.contains("Bird");
+    const character = bird
+        ? {
             face: faceDataUrl(photo),
+            type: "bird",
+            color: document.querySelector(".BirdLayer").dataset.color,   /* orange = Bird.png, blue = Bird 2.png */
+        }
+        : {
+            face: faceDataUrl(photo),
+            type: "pirate",
             clothes: preset("Shirt"),
             leggings: preset("Leggings"),
             shoes: preset("Shoes"),
+        };
+    try {
+        await addDoc(collection(db, "characters"), {
+            ...character,
             createdAt: serverTimestamp(),
         });
         btn.textContent = "Sent";

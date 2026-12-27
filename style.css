@@ -193,17 +193,110 @@ body{
     margin: 0 auto;
 }
 .DressUp{
-    position: relative;
     width: 100%;
     flex: 1;
     min-height: 0;
     margin-top: 10px;
     display: flex;
-    justify-content: center;
-    align-items: stretch;
+    flex-direction: column;
+    align-items: center;
 }
 .DressUp.Off{
     display: none;
+}
+/* "Change" sticks to the right edge, level with Send (which stays centred in the column). */
+.ChangeBtn{
+    position: fixed;
+    right: 25px;
+    bottom: calc(60px + 50px);   /* footer + captured bottom padding: same row as Send */
+    z-index: 3;
+    background-color: #000000;
+    color: white;
+    padding: 15px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.ChangeBtn[hidden]{
+    display: none;
+}
+/* Bottom sheet: slides up from below the screen, over everything else. */
+.SheetBackdrop{
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.28s ease, visibility 0s linear 0.28s;
+}
+.SheetBackdrop.Open{
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.28s ease;
+}
+.Sheet{
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    width: min(100%, 480px);
+    z-index: 11;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 20px 22px;
+    background: #ffffff;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.25);
+    transform: translate(-50%, 105%);
+    visibility: hidden;
+    transition: transform 0.28s ease, visibility 0s linear 0.28s;
+}
+.Sheet.Open{
+    transform: translate(-50%, 0);
+    visibility: visible;
+    transition: transform 0.28s ease;
+}
+.SheetTitle{
+    font-size: 18px;
+    font-weight: bold;
+    color: #333333;
+    text-align: center;
+    margin-bottom: 4px;
+}
+.SheetOpt,
+.SheetClose{
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.SheetOpt{
+    border: 2px solid #8894ff;
+    background: #ffffff;
+    color: #4b56c4;
+}
+.SheetOpt.On{
+    background: #8894ff;
+    color: #ffffff;
+}
+.SheetClose{
+    border: none;
+    background: #f1f2f8;
+    color: #333333;
+    font-weight: normal;
+}
+.Editor{
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
 }
 .Arrows{
     position: absolute;
@@ -235,6 +328,46 @@ body{
     object-fit: contain;
 }
 .Figure img:not([src]){
+    display: none;
+}
+/* Bird art replaces the clothes; arrows switch between the two bird pictures. */
+.BirdLayer{
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 100%;
+    aspect-ratio: 579 / 630;
+    transform: translate(-50%, -50%) scale(0.9);   /* top photo is hidden in bird mode, so the bird fills the space */
+}
+/* Bird mode already shows the photo on the bird's head; hide the separate head photo above. */
+.Cameraframe.Bird .CamView{
+    display: none;
+}
+.DressUp.Bird .Layer{
+    display: none;
+}
+.DressUp.Bird .BirdLayer{
+    display: block;
+}
+.BirdLayer .BirdImg{
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+/* Head photo sits on the bird's head, same spot as on the big screen. */
+.BirdLayer .BirdFace{
+    inset: auto;
+    left: 74.093%;
+    top: 29.048%;
+    width: 53.293%;
+    height: auto;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+}
+/* Bird only has two pictures, so keep the first arrow pair and hide the clothing pairs. */
+.DressUp.Bird .Arrow:nth-child(n+2){
     display: none;
 }
 .Layer.Shirt{
@@ -321,6 +454,9 @@ body{
     .CameraBtn{
         margin: 18px 0 0;
     }
+    .ChangeBtn{
+        bottom: calc(60px + 35px);   /* footer + phone captured bottom padding: same row as Send */
+    }
     /* Phones only use the camera page, so the Animation link is hidden here. */
     .bottom .Animation,
     .bottom .divider{
@@ -336,6 +472,8 @@ body{
     }
     .DressUp{
         margin-top: 8px;
+    }
+    .Editor{
         gap: 20px;
     }
     .Arrows{

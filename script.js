@@ -75,9 +75,11 @@ CameraBtn.addEventListener("click", () => {
     document.getElementById("CameraBtn").remove();
     canvas.classList.add("Photo");
     canvas.style.aspectRatio = canvas.width + " / " + canvas.height;
+    document.querySelector(".BirdFace").src = canvas.toDataURL("image/webp", 0.8);   /* head on the bird preview */
     document.querySelector(".Cameraframe").classList.add("Captured");
     document.querySelector(".DressUp").classList.remove("Off");
     document.getElementById("SendBtn").hidden = false;
+    document.getElementById("ChangeBtn").hidden = false;
     
 
 })
@@ -102,3 +104,68 @@ Clothes.forEach(({ part, items }, i) => {
     Left[i].addEventListener("click", () => { index = (index - 1 + items.length) % items.length; show(); });
     Right[i].addEventListener("click", () => { index = (index + 1) % items.length; show(); });
 });
+
+/*Character type: Pirate uses the clothes above; Bird uses the two bird pictures*/
+const DressUp = document.querySelector(".DressUp");
+const Cameraframe = document.querySelector(".Cameraframe");
+const TypeBtns = document.querySelectorAll(".SheetOpt");
+const BirdLayer = document.querySelector(".BirdLayer");
+const BirdImg = document.querySelector(".BirdImg");
+const Birds = [
+    { color: "orange", src: "Bird/Bird.png" },
+    { color: "blue", src: "Bird/Bird 2.png" },
+];
+let birdIndex = 0;
+Birds.forEach((b) => { new Image().src = b.src; });   /* have both ready before the arrow is tapped */
+
+const showBird = (i) => {
+    birdIndex = (i + Birds.length) % Birds.length;
+    BirdImg.src = Birds[birdIndex].src;
+    BirdImg.alt = "Bird (" + Birds[birdIndex].color + ")";
+    BirdLayer.dataset.color = Birds[birdIndex].color;
+};
+
+const setType = (type) => {
+    const bird = type === "bird";
+    DressUp.classList.toggle("Bird", bird);
+    Cameraframe.classList.toggle("Bird", bird);   /* hides the top photo circle */
+    TypeBtns.forEach((b) => {
+        const on = b.dataset.type === type;
+        b.classList.toggle("On", on);
+        b.setAttribute("aria-pressed", on);
+    });
+    Left[0].setAttribute("aria-label", bird ? "Previous bird" : "Previous shirt");
+    Right[0].setAttribute("aria-label", bird ? "Next bird" : "Next shirt");
+};
+
+/*Change button opens the bottom sheet; picking an option switches type and closes it*/
+const Sheet = document.getElementById("TypeSheet");
+const SheetBackdrop = document.getElementById("SheetBackdrop");
+const openSheet = () => {
+    Sheet.classList.add("Open");
+    SheetBackdrop.classList.add("Open");
+    Sheet.setAttribute("aria-hidden", "false");
+};
+const closeSheet = () => {
+    Sheet.classList.remove("Open");
+    SheetBackdrop.classList.remove("Open");
+    Sheet.setAttribute("aria-hidden", "true");
+};
+document.getElementById("ChangeBtn").addEventListener("click", openSheet);
+document.getElementById("SheetClose").addEventListener("click", closeSheet);
+SheetBackdrop.addEventListener("click", closeSheet);
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+TypeBtns.forEach((b) => b.addEventListener("click", () => {
+    setType(b.dataset.type);
+    closeSheet();
+}));
+
+/*In bird mode the first arrow pair switches between the two bird pictures.*/
+Left[0].addEventListener("click", () => {
+    if (DressUp.classList.contains("Bird")) showBird(birdIndex - 1);
+});
+Right[0].addEventListener("click", () => {
+    if (DressUp.classList.contains("Bird")) showBird(birdIndex + 1);
+});
+showBird(0);
