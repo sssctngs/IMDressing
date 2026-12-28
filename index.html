@@ -59,6 +59,13 @@
         <button class="SheetOpt" type="button" data-type="bird" aria-pressed="false">Create a bird</button>
         <button class="SheetClose" type="button" id="SheetClose">Cancel</button>
     </div>
+    <div class="SheetBackdrop" id="FloorBackdrop"></div>
+    <div class="Sheet" id="FloorSheet" role="dialog" aria-modal="true" aria-labelledby="FloorTitle" aria-hidden="true">
+        <div class="SheetTitle" id="FloorTitle">Choose your floor</div>
+        <button class="SheetOpt" type="button" data-floor="first">First floor</button>
+        <button class="SheetOpt" type="button" data-floor="ground">Ground floor</button>
+        <button class="SheetClose" type="button" id="FloorClose">Cancel</button>
+    </div>
     <div class="SendMsg" id="SendMsg"></div>
     <script src="script.js" defer></script>
     <script type="module" src="send.js"></script>

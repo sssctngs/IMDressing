@@ -8,6 +8,8 @@ import { firebaseConfig } from "./firebase-config.js";
 const btn = document.getElementById("SendBtn");
 const msg = document.getElementById("SendMsg");
 const db = getFirestore(initializeApp(firebaseConfig));
+const floorSheet = document.getElementById("FloorSheet");
+const floorBackdrop = document.getElementById("FloorBackdrop");
 
 /*Compress Image*/
 function faceDataUrl(photo) {
@@ -24,14 +26,40 @@ function preset(part) {
     return (src.match(/(\d+)\.png$/) || [0, "1"])[1];
 }
 
-/*No double clicks*/
-btn.addEventListener("click", async () => {
+/*Floor sheet: opens on Send, picking a floor sends the character there*/
+function openFloorSheet() {
+    floorSheet.classList.add("Open");
+    floorBackdrop.classList.add("Open");
+    floorSheet.setAttribute("aria-hidden", "false");
+}
+function closeFloorSheet() {
+    floorSheet.classList.remove("Open");
+    floorBackdrop.classList.remove("Open");
+    floorSheet.setAttribute("aria-hidden", "true");
+}
+function cancelSend() {
+    closeFloorSheet();
+    btn.disabled = false;
+    msg.textContent = "";
+}
+floorBackdrop.addEventListener("click", cancelSend);
+document.getElementById("FloorClose").addEventListener("click", cancelSend);
+addEventListener("keydown", (e) => { if (e.key === "Escape" && floorSheet.classList.contains("Open")) cancelSend(); });
+
+btn.addEventListener("click", () => {
     const photo = document.querySelector("canvas.Photo");
     if (!photo) {
         msg.textContent = "Take a photo first.";
         return;
     }
     btn.disabled = true;
+    msg.textContent = "";
+    openFloorSheet();
+});
+
+document.querySelectorAll("#FloorSheet .SheetOpt").forEach((b) => b.addEventListener("click", async () => {
+    const photo = document.querySelector("canvas.Photo");
+    closeFloorSheet();
     msg.textContent = "Sending...";
     const bird = document.querySelector(".DressUp").classList.contains("Bird");
     const character = bird
@@ -39,6 +67,7 @@ btn.addEventListener("click", async () => {
             face: faceDataUrl(photo),
             type: "bird",
             color: document.querySelector(".BirdLayer").dataset.color,   /* orange = Bird.png, blue = Bird 2.png */
+            floor: b.dataset.floor,
         }
         : {
             face: faceDataUrl(photo),
@@ -46,6 +75,7 @@ btn.addEventListener("click", async () => {
             clothes: preset("Shirt"),
             leggings: preset("Leggings"),
             shoes: preset("Shoes"),
+            floor: b.dataset.floor,
         };
     try {
         await addDoc(collection(db, "characters"), {
@@ -59,4 +89,4 @@ btn.addEventListener("click", async () => {
         msg.textContent = "Send failed: " + (error.code || error.message);
         btn.disabled = false;
     }
-});
+}));

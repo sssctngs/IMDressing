@@ -63,6 +63,10 @@
             transform: translate(-50%, -50%);
             z-index: 2;
         }
+        /* Ground floor pirates: 17% smaller than the first floor */
+        #GroundFloor .Char {
+            height: 26.15%;     /* 31.5% * 0.83 */
+        }
         #Msg {
             position: absolute;
             top: 8px;
@@ -73,8 +77,62 @@
             color: #333333;
             z-index: 2;
         }
+        /* Floors: first floor is the animation above; ground floor is a dark brown placeholder for now.
+           Hidden with visibility (not display) so characters added to it can still be measured. */
+        #GroundFloor {
+            position: absolute;
+            inset: 0;
+            background-color: #3b2a1e;
+            z-index: 3;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        body.Ground #GroundFloor {
+            visibility: visible;
+        }
+        /* Triangle buttons: down on the first floor, up on the ground floor */
+        .FloorBtn {
+            position: absolute;
+            left: 50%;
+            z-index: 4;
+            padding: 14px 22px;
+            background: none;
+            border: 0;
+            cursor: pointer;
+            transform: translateX(-50%);
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+        }
+        .FloorBtn::before {
+            content: "";
+            display: block;
+            width: 0;
+            height: 0;
+            border-left: 22px solid transparent;
+            border-right: 22px solid transparent;
+        }
+        .FloorBtn.Down { bottom: 6px; }
+        .FloorBtn.Down::before { border-top: 28px solid white; }
+        .FloorBtn.Up { top: 6px; display: none; }
+        .FloorBtn.Up::before { border-bottom: 28px solid white; }
+        body.Ground .FloorBtn.Down { display: none; }
+        body.Ground .FloorBtn.Up { display: block; }
+        /* Black fade shown while changing floors */
+        #Fade {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+            z-index: 999;
+        }
+        #Fade.On { opacity: 1; }
         /* Phone fixed Header and Footer */
         @media (max-height: 520px) {
+            .FloorBtn { padding: 8px 16px; }
+            .FloorBtn::before { border-left-width: 16px; border-right-width: 16px; }
+            .FloorBtn.Down::before { border-top-width: 20px; }
+            .FloorBtn.Up::before { border-bottom-width: 20px; }
             body {
                 padding-bottom: 40px;
             }
@@ -100,6 +158,9 @@
             .Char.Bird {
                 height: 15.97%; /* 19.96% * 0.8 */
             }
+            #GroundFloor .Char {
+                height: 33.62%; /* 40.5% * 0.83 */
+            }
         }
     </style>
 </head>
@@ -111,12 +172,16 @@
     <div id="Stage">
         <video id="Bg" src="BG Animation.mp4" autoplay muted loop playsinline></video>
         <div id="Msg"></div>
+        <div id="GroundFloor"></div>
+        <button id="DownBtn" class="FloorBtn Down" aria-label="Go to ground floor"></button>
+        <button id="UpBtn" class="FloorBtn Up" aria-label="Go to first floor"></button>
     </div>
     <footer class="bottom">
         <a href="index.html" class="footerbtn">Home</a>
         <div class="divider"></div>
         <a href="DressAni.html" class="footerbtn Animation">Animation</a>
     </footer>
+    <div id="Fade"></div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -126,6 +191,7 @@
         import { firebaseConfig } from "./firebase-config.js";
 
         const stage = document.getElementById("Stage");
+        const groundFloor = document.getElementById("GroundFloor");
         const msg = document.getElementById("Msg");
 
         /*Max characters on screen*/
@@ -145,6 +211,8 @@
             { top: "25px", z: 0 },                    // upper row, behind
             { top: "calc(15% + 10px)", z: 1 },        // lower row, in front
         ];
+        /*Ground floor: the two floor lanes plus one single top row where the birds fly*/
+        const GROUND_LANES = [...LANES, { top: "25px", z: 0 }];
         const chars = new Map();        
 
         /*Delete Character*/
@@ -165,20 +233,23 @@
             if (type === "bird") {
                 if (!BIRD_COLOR.test(data.color)) return;
             } else if (type !== "pirate") return;
+            // Old documents have no floor and are on the first floor.
+            const floor = data.floor === undefined ? "first" : data.floor;
+            if (floor !== "first" && floor !== "ground") return;
+            if (floor === "ground" && type === "bird") return;   /* no birds on the ground floor */
 
             const el = document.createElement("div");
             el.className = "Char";
             if (type === "bird") el.classList.add("Bird");
-            if (type === "bird") {
-                const lane = BIRD_LANES[Math.floor(Math.random() * BIRD_LANES.length)];
-                el.style.top = lane.top;   /* upper row 25px below the header, lower row overlaps in front */
+            const lanes = floor === "ground" ? GROUND_LANES : type === "bird" ? BIRD_LANES : LANES;
+            const lane = lanes[Math.floor(Math.random() * lanes.length)];
+            if (lane.top) {
+                el.style.top = lane.top;
                 el.style.bottom = "auto";
-                el.style.zIndex = lane.z;
             } else {
-                const lane = LANES[Math.floor(Math.random() * LANES.length)];
                 el.style.bottom = lane.bottom;
-                el.style.zIndex = lane.z;
             }
+            el.style.zIndex = lane.z;
 
             const face = new Image();
             face.className = "Face";
@@ -202,7 +273,7 @@
                 }
             }
 
-            stage.appendChild(el);
+            (floor === "ground" ? groundFloor : stage).appendChild(el);
 
             const c = {
                 el,
@@ -245,6 +316,22 @@
         addEventListener("resize", () => {
             for (const c of chars.values()) c.w = c.el.offsetWidth;
         });
+
+        /*Floor buttons: fade to black, switch floor, fade back*/
+        const fade = document.getElementById("Fade");
+        let moving = false;
+        function goFloor(ground) {
+            if (moving) return;
+            moving = true;
+            fade.classList.add("On");
+            setTimeout(() => {
+                document.body.classList.toggle("Ground", ground);
+                setTimeout(() => fade.classList.remove("On"), 80);
+                setTimeout(() => { moving = false; }, 450);
+            }, 380);   /* fade takes 0.35s */
+        }
+        document.getElementById("DownBtn").addEventListener("click", () => goFloor(true));
+        document.getElementById("UpBtn").addEventListener("click", () => goFloor(false));
 
         /*Auto Delete Character*/
         try {
