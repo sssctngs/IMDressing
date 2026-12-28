@@ -140,6 +140,11 @@
             { bottom: "0", z: 1 },                    // front line
             { bottom: "calc(15% - 10px)", z: 0 },     // back line
         ];
+        /*Two flying lines: top = how far below the header, z = front/back order*/
+        const BIRD_LANES = [
+            { top: "25px", z: 1 },                    // front row
+            { top: "calc(15% + 15px)", z: 0 },        // back row, lower and behind
+        ];
         const chars = new Map();        
 
         /*Delete Character*/
@@ -165,9 +170,10 @@
             el.className = "Char";
             if (type === "bird") el.classList.add("Bird");
             if (type === "bird") {
-                el.style.top = "25px";   /* birds fly near the top: 25px below the header */
+                const lane = BIRD_LANES[Math.floor(Math.random() * BIRD_LANES.length)];
+                el.style.top = lane.top;   /* birds fly near the top: front row 25px below the header, back row lower */
                 el.style.bottom = "auto";
-                el.style.zIndex = 1;
+                el.style.zIndex = lane.z;
             } else {
                 const lane = LANES[Math.floor(Math.random() * LANES.length)];
                 el.style.bottom = lane.bottom;
