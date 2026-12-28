@@ -26,7 +26,7 @@ function preset(part) {
     return (src.match(/(\d+)\.png$/) || [0, "1"])[1];
 }
 
-/*Floor sheet: opens on Send, picking a floor sends the character there*/
+/*Floor sheet: opens on Send for pirates, picking a floor sends the character there*/
 function openFloorSheet() {
     floorSheet.classList.add("Open");
     floorBackdrop.classList.add("Open");
@@ -46,18 +46,8 @@ floorBackdrop.addEventListener("click", cancelSend);
 document.getElementById("FloorClose").addEventListener("click", cancelSend);
 addEventListener("keydown", (e) => { if (e.key === "Escape" && floorSheet.classList.contains("Open")) cancelSend(); });
 
-btn.addEventListener("click", () => {
-    const photo = document.querySelector("canvas.Photo");
-    if (!photo) {
-        msg.textContent = "Take a photo first.";
-        return;
-    }
-    btn.disabled = true;
-    msg.textContent = "";
-    openFloorSheet();
-});
-
-document.querySelectorAll("#FloorSheet .SheetOpt").forEach((b) => b.addEventListener("click", async () => {
+/*Birds only live on the first floor, so they skip the floor sheet*/
+async function sendCharacter(floor) {
     const photo = document.querySelector("canvas.Photo");
     closeFloorSheet();
     msg.textContent = "Sending...";
@@ -67,7 +57,7 @@ document.querySelectorAll("#FloorSheet .SheetOpt").forEach((b) => b.addEventList
             face: faceDataUrl(photo),
             type: "bird",
             color: document.querySelector(".BirdLayer").dataset.color,   /* orange = Bird.png, blue = Bird 2.png */
-            floor: b.dataset.floor,
+            floor: "first",
         }
         : {
             face: faceDataUrl(photo),
@@ -75,7 +65,7 @@ document.querySelectorAll("#FloorSheet .SheetOpt").forEach((b) => b.addEventList
             clothes: preset("Shirt"),
             leggings: preset("Leggings"),
             shoes: preset("Shoes"),
-            floor: b.dataset.floor,
+            floor,
         };
     try {
         await addDoc(collection(db, "characters"), {
@@ -89,4 +79,18 @@ document.querySelectorAll("#FloorSheet .SheetOpt").forEach((b) => b.addEventList
         msg.textContent = "Send failed: " + (error.code || error.message);
         btn.disabled = false;
     }
-}));
+}
+
+btn.addEventListener("click", () => {
+    const photo = document.querySelector("canvas.Photo");
+    if (!photo) {
+        msg.textContent = "Take a photo first.";
+        return;
+    }
+    btn.disabled = true;
+    msg.textContent = "";
+    if (document.querySelector(".DressUp").classList.contains("Bird")) sendCharacter("first");
+    else openFloorSheet();
+});
+
+document.querySelectorAll("#FloorSheet .SheetOpt").forEach((b) => b.addEventListener("click", () => sendCharacter(b.dataset.floor)));
