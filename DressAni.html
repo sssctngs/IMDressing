@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" href="style.css">
     <title>I'M Dressing Up - Big Screen</title>
     <style>
@@ -192,7 +193,9 @@
 
         const stage = document.getElementById("Stage");
         const groundFloor = document.getElementById("GroundFloor");
+        const bg = document.getElementById("Bg");
         const msg = document.getElementById("Msg");
+        let showGround = false;
 
         /*Max characters on screen*/
         const MAX = 40;                                    
@@ -277,6 +280,7 @@
 
             const c = {
                 el,
+                ground: floor === "ground",
                 w: el.offsetWidth,
                 x: Math.random() * Math.max(1, stage.clientWidth - el.offsetWidth),
                 dir: Math.random() < 0.5 ? 1 : -1,
@@ -299,6 +303,7 @@
             last = now;
             const rightEdge = stage.clientWidth;
             for (const c of chars.values()) {
+                if (c.ground !== showGround) continue;   /* only move the floor people can see */
                 c.x += c.dir * c.speed * dt;
                 if (c.x <= 0) { c.x = 0; c.dir = 1; }        
                 const max = rightEdge - c.w;
@@ -314,7 +319,11 @@
         requestAnimationFrame(tick);
 
         addEventListener("resize", () => {
-            for (const c of chars.values()) c.w = c.el.offsetWidth;
+            const max = stage.clientWidth;
+            for (const c of chars.values()) {
+                c.w = c.el.offsetWidth;
+                c.x = Math.min(c.x, Math.max(0, max - c.w));
+            }
         });
 
         /*Floor buttons: fade to black, switch floor, fade back*/
@@ -325,7 +334,9 @@
             moving = true;
             fade.classList.add("On");
             setTimeout(() => {
+                showGround = ground;
                 document.body.classList.toggle("Ground", ground);
+                if (ground) bg.pause(); else bg.play().catch(() => {});
                 setTimeout(() => fade.classList.remove("On"), 80);
                 setTimeout(() => { moving = false; }, 450);
             }, 380);   /* fade takes 0.35s */

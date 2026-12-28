@@ -170,7 +170,7 @@ body{
 .Cameraframe.Captured .CameraBtn{
     margin-top: 18px;
 }
-.SendBtn:disabled{
+#SendBtn:disabled{
     background-color: #6c78d8;
     cursor: default;
 }
