@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap">
     <link rel="stylesheet" href="style.css">
     <title>I'M Dressing Up - Big Screen</title>
     <style>
@@ -135,23 +138,23 @@
             .FloorBtn.Down::before { border-top-width: 20px; }
             .FloorBtn.Up::before { border-bottom-width: 20px; }
             body {
-                padding-bottom: 40px;
+                padding-bottom: 48px;
             }
             .header {
-                padding: 0.35rem 4%;
+                padding: 0.3rem 15px;
             }
             .Name {
-                font-size: 20px;
+                font-size: 13.6px;
             }
             .About {
-                font-size: 1.1em;
-                padding: 4px;
+                font-size: 0.75em;
+                padding: 3px 0;
             }
             .bottom {
-                height: 40px;
+                height: 48px;
             }
             .footerbtn {
-                font-size: 18px;
+                font-size: 18.4px;
             }
             .Char {
                 height: 40.5%;  /* 45% * 0.9 */
@@ -178,11 +181,11 @@
         <button id="UpBtn" class="FloorBtn Up" aria-label="Go to first floor"></button>
     </div>
     <footer class="bottom">
-        <a href="index.html" class="footerbtn">Home</a>
-        <div class="divider"></div>
-        <a href="DressAni.html" class="footerbtn Animation">Animation</a>
+        <a href="index.html" class="footerbtn"><span>Home</span></a>
+        <a href="DressAni.html" class="footerbtn Animation"><span>Animation</span></a>
     </footer>
     <div id="Fade"></div>
+    <script src="footer.js" defer></script>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";

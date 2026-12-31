@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Erica+One&display=swap">
     <link rel="stylesheet" href="style.css">
     <title>ImDress</title>
 </head>
@@ -15,6 +18,7 @@
     </div>
     <div class="Middle">
         <div class="Cameraframe">
+            <button class="ChangeBtn" id="ChangeBtn" type="button" hidden>Change</button>
             <div class="CamView">
                 <video id="webcamVideo" class = "WebCam" autoplay playsinline></video>
                 <div class="CamOverlay"></div>
@@ -48,27 +52,29 @@
         </div>
     </div>
     <footer class="bottom">
-        <a href="index.html" class="footerbtn">Home</a>
-        <div class="divider"></div>
-        <a href="DressAni.html" class="footerbtn Animation">Animation</a>
+        <a href="index.html" class="footerbtn"><span>Home</span></a>
+        <a href="DressAni.html" class="footerbtn Animation"><span>Animation</span></a>
     </footer>
-    <button class="ChangeBtn" id="ChangeBtn" type="button" hidden>Change</button>
-    <div class="SheetBackdrop" id="SheetBackdrop"></div>
-    <div class="Sheet" id="TypeSheet" role="dialog" aria-modal="true" aria-labelledby="SheetTitle" aria-hidden="true">
-        <div class="SheetTitle" id="SheetTitle">Choose your character</div>
-        <button class="SheetOpt On" type="button" data-type="pirate" aria-pressed="true">Create a pirate</button>
-        <button class="SheetOpt" type="button" data-type="bird" aria-pressed="false">Create a bird</button>
-        <button class="SheetClose" type="button" id="SheetClose">Cancel</button>
-    </div>
-    <div class="SheetBackdrop" id="FloorBackdrop"></div>
-    <div class="Sheet" id="FloorSheet" role="dialog" aria-modal="true" aria-labelledby="FloorTitle" aria-hidden="true">
-        <div class="SheetTitle" id="FloorTitle">Choose your floor</div>
-        <button class="SheetOpt" type="button" data-floor="first">First floor</button>
-        <button class="SheetOpt" type="button" data-floor="ground">Ground floor</button>
-        <button class="SheetClose" type="button" id="FloorClose">Cancel</button>
+    <div class="Chooser" id="Chooser" aria-hidden="true">
+        <div class="ChooserBackdrop" id="ChooserBackdrop"></div>
+        <div class="ChooserBoard" id="ChooserBoard" role="dialog" aria-modal="true" aria-label="Choose an option" tabindex="-1">
+            <img class="ChooserLayer ChooserWood" src="Button Change/board.png" alt="">
+            <img class="ChooserLayer ChooserPedestals" src="Button Change/pedestals.png" alt="">
+            <button class="ChooserBtn ChooserGreen" type="button" aria-label="Green button">
+                <img src="Button Change/green.png" alt="" draggable="false">
+                <span class="ChooserLabel">Pirate</span>
+            </button>
+            <button class="ChooserBtn ChooserRed" type="button" aria-label="Red button">
+                <img src="Button Change/red.png" alt="" draggable="false">
+                <span class="ChooserLabel">Bird</span>
+            </button>
+            <button class="ChooserCancel" id="ChooserCancel" type="button">Cancel</button>
+        </div>
     </div>
     <div class="SendMsg" id="SendMsg"></div>
+    <script src="chooser.js" defer></script>
     <script src="script.js" defer></script>
+    <script src="footer.js" defer></script>
     <script type="module" src="send.js"></script>
 </body>
 </html>

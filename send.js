@@ -8,8 +8,6 @@ import { firebaseConfig } from "./firebase-config.js";
 const btn = document.getElementById("SendBtn");
 const msg = document.getElementById("SendMsg");
 const db = getFirestore(initializeApp(firebaseConfig));
-const floorSheet = document.getElementById("FloorSheet");
-const floorBackdrop = document.getElementById("FloorBackdrop");
 
 /*Compress Image*/
 function faceDataUrl(photo) {
@@ -26,30 +24,9 @@ function preset(part) {
     return (src.match(/(\d+)\.png$/) || [0, "1"])[1];
 }
 
-/*Floor sheet: opens on Send for pirates, picking a floor sends the character there*/
-function openFloorSheet() {
-    floorSheet.classList.add("Open");
-    floorBackdrop.classList.add("Open");
-    floorSheet.setAttribute("aria-hidden", "false");
-}
-function closeFloorSheet() {
-    floorSheet.classList.remove("Open");
-    floorBackdrop.classList.remove("Open");
-    floorSheet.setAttribute("aria-hidden", "true");
-}
-function cancelSend() {
-    closeFloorSheet();
-    btn.disabled = false;
-    msg.textContent = "";
-}
-floorBackdrop.addEventListener("click", cancelSend);
-document.getElementById("FloorClose").addEventListener("click", cancelSend);
-addEventListener("keydown", (e) => { if (e.key === "Escape" && floorSheet.classList.contains("Open")) cancelSend(); });
-
-/*Birds only live on the first floor, so they skip the floor sheet*/
+/*Birds only live on the first floor, so they skip the floor chooser*/
 async function sendCharacter(floor) {
     const photo = document.querySelector("canvas.Photo");
-    closeFloorSheet();
     msg.textContent = "Sending...";
     const bird = document.querySelector(".DressUp").classList.contains("Bird");
     const character = bird
@@ -90,7 +67,13 @@ btn.addEventListener("click", () => {
     btn.disabled = true;
     msg.textContent = "";
     if (document.querySelector(".DressUp").classList.contains("Bird")) sendCharacter("first");
-    else openFloorSheet();
+    else window.Chooser.open({
+        title: "Choose your floor",
+        green: { label: "First floor", text: "First floor", action: () => sendCharacter("first") },
+        red: { label: "Ground floor", text: "Ground floor", action: () => sendCharacter("ground") },
+        onCancel: () => {
+            btn.disabled = false;
+            msg.textContent = "";
+        },
+    });
 });
-
-document.querySelectorAll("#FloorSheet .SheetOpt").forEach((b) => b.addEventListener("click", () => sendCharacter(b.dataset.floor)));

@@ -108,7 +108,6 @@ Clothes.forEach(({ part, items }, i) => {
 /*Character type: Pirate uses the clothes above; Bird uses the two bird pictures*/
 const DressUp = document.querySelector(".DressUp");
 const Cameraframe = document.querySelector(".Cameraframe");
-const TypeBtns = document.querySelectorAll(".SheetOpt");
 const BirdLayer = document.querySelector(".BirdLayer");
 const BirdImg = document.querySelector(".BirdImg");
 const Birds = [
@@ -129,37 +128,18 @@ const setType = (type) => {
     const bird = type === "bird";
     DressUp.classList.toggle("Bird", bird);
     Cameraframe.classList.toggle("Bird", bird);   /* hides the top photo circle */
-    TypeBtns.forEach((b) => {
-        const on = b.dataset.type === type;
-        b.classList.toggle("On", on);
-        b.setAttribute("aria-pressed", on);
-    });
     Left[0].setAttribute("aria-label", bird ? "Previous bird" : "Previous shirt");
     Right[0].setAttribute("aria-label", bird ? "Next bird" : "Next shirt");
 };
 
-/*Change button opens the bottom sheet; picking an option switches type and closes it*/
-const Sheet = document.getElementById("TypeSheet");
-const SheetBackdrop = document.getElementById("SheetBackdrop");
-const openSheet = () => {
-    Sheet.classList.add("Open");
-    SheetBackdrop.classList.add("Open");
-    Sheet.setAttribute("aria-hidden", "false");
-};
-const closeSheet = () => {
-    Sheet.classList.remove("Open");
-    SheetBackdrop.classList.remove("Open");
-    Sheet.setAttribute("aria-hidden", "true");
-};
-document.getElementById("ChangeBtn").addEventListener("click", openSheet);
-document.getElementById("SheetClose").addEventListener("click", closeSheet);
-SheetBackdrop.addEventListener("click", closeSheet);
-addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
-
-TypeBtns.forEach((b) => b.addEventListener("click", () => {
-    setType(b.dataset.type);
-    closeSheet();
-}));
+/*Change opens the wooden button chooser: green = pirate, red = bird*/
+document.getElementById("ChangeBtn").addEventListener("click", () => {
+    window.Chooser.open({
+        title: "Choose your character",
+        green: { label: "Create a pirate", text: "Pirate", action: () => setType("pirate") },
+        red: { label: "Create a bird", text: "Bird", action: () => setType("bird") },
+    });
+});
 
 /*In bird mode the first arrow pair switches between the two bird pictures.*/
 Left[0].addEventListener("click", () => {
