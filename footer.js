@@ -23,4 +23,16 @@
             if (next !== index && links[next]) location.href = links[next].href;
         }, 140);
     });
+
+    /* Tapping the edge arrow slides to the neighbouring slide, which then opens its page. */
+    bar.addEventListener("click", (e) => {
+        if (!phone.matches) return;
+        const x = e.clientX - bar.getBoundingClientRect().left;
+        const next = x <= 56 && index > 0 ? index - 1
+            : x >= bar.clientWidth - 56 && index < links.length - 1 ? index + 1
+            : -1;
+        if (next < 0) return;
+        e.preventDefault();
+        bar.scrollTo({ left: next * bar.clientWidth, behavior: "smooth" });
+    });
 })();
