@@ -120,6 +120,57 @@
         .FloorBtn.Up::before { border-bottom: 28px solid white; }
         body.Ground .FloorBtn.Down { display: none; }
         body.Ground .FloorBtn.Up { display: block; }
+        /* Fullscreen button (top right): hides header, footer, page arrows and floor arrows */
+        .FullBtn {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border: 0;
+            border-radius: 7px;
+            background: rgba(0, 0, 0, 0.25);
+            color: white;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .FullBtn svg { display: block; width: 22px; height: 22px; }
+        .FullBtn .Exit { display: none; }
+        body.Full .FullBtn .Enter { display: none; }
+        body.Full .FullBtn .Exit { display: block; }
+        /* Fullscreen: header slides up, footer slides down, floor arrows fade away */
+        body {
+            transition: padding-bottom 0.35s ease;
+        }
+        .header {
+            transition: margin-top 0.35s ease;
+        }
+        .bottom,
+        .FooterArrow {
+            transition: transform 0.35s ease;
+        }
+        #Stage .FloorBtn {
+            transition: opacity 0.25s ease;
+        }
+        body.Full {
+            padding-bottom: 0;
+        }
+        body.Full .header {
+            margin-top: calc(-1 * var(--header-h, 70px));
+        }
+        body.Full .bottom,
+        body.Full .FooterArrow {
+            transform: translateY(100%);
+        }
+        body.Full #Stage .FloorBtn {
+            opacity: 0;
+            pointer-events: none;
+        }
         /* Black fade shown while changing floors */
         #Fade {
             position: fixed;
@@ -182,6 +233,10 @@
         <div id="GroundFloor"></div>
         <button id="DownBtn" class="FloorBtn Down" aria-label="Go to ground floor"></button>
         <button id="UpBtn" class="FloorBtn Up" aria-label="Go to first floor"></button>
+        <button id="FullBtn" class="FullBtn" type="button" aria-label="Fullscreen" title="Fullscreen">
+            <svg class="Enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="Exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
     </div>
     <footer class="bottom">
         <a href="index.html" class="footerbtn"><span>Home</span></a>
@@ -351,6 +406,24 @@
         }
         document.getElementById("DownBtn").addEventListener("click", () => goFloor(true));
         document.getElementById("UpBtn").addEventListener("click", () => goFloor(false));
+
+        /*Fullscreen button: only slides header and footer away, never opens browser fullscreen*/
+        const fullBtn = document.getElementById("FullBtn");
+        const setHeaderVar = () => {
+            document.documentElement.style.setProperty("--header-h", document.querySelector(".header").offsetHeight + "px");
+        };
+        setHeaderVar();
+        addEventListener("resize", setHeaderVar);
+        function setFull(on) {
+            document.body.classList.toggle("Full", on);
+            const label = on ? "Exit fullscreen" : "Fullscreen";
+            fullBtn.setAttribute("aria-label", label);
+            fullBtn.title = label;
+        }
+        fullBtn.addEventListener("click", () => setFull(!document.body.classList.contains("Full")));
+        addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && document.body.classList.contains("Full")) setFull(false);
+        });
 
         /*Auto Delete Character*/
         try {
