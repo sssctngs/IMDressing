@@ -24,15 +24,11 @@
         }, 140);
     });
 
-    /* Tapping the edge arrow slides to the neighbouring slide, which then opens its page. */
-    bar.addEventListener("click", (e) => {
-        if (!phone.matches) return;
-        const x = e.clientX - bar.getBoundingClientRect().left;
-        const next = x <= 56 && index > 0 ? index - 1
-            : x >= bar.clientWidth - 56 && index < links.length - 1 ? index + 1
-            : -1;
-        if (next < 0) return;
-        e.preventDefault();
-        bar.scrollTo({ left: next * bar.clientWidth, behavior: "smooth" });
-    });
+    /* Arrow buttons sit over the footer's side edges on phone: one tap opens the neighbour page. */
+    const prev = document.querySelector(".FooterArrow.Left");
+    const next = document.querySelector(".FooterArrow.Right");
+    if (prev) prev.hidden = index <= 0;
+    if (next) next.hidden = index >= links.length - 1;
+    if (prev) prev.addEventListener("click", () => { if (links[index - 1]) location.href = links[index - 1].href; });
+    if (next) next.addEventListener("click", () => { if (links[index + 1]) location.href = links[index + 1].href; });
 })();
