@@ -14,6 +14,7 @@
         html, body {
             height: 100%;
             overflow: hidden;
+            overscroll-behavior: none;
         }
         /* Place for animation */
         #Stage {
@@ -436,6 +437,47 @@
         }
         document.getElementById("DownBtn").addEventListener("click", () => goFloor(true));
         document.getElementById("UpBtn").addEventListener("click", () => goFloor(false));
+
+        /*Scroll or swipe up/down anywhere changes floors: wheel on computer, touch on phone*/
+        const SCROLL_PX = 50;
+        let wheelSum = 0;
+        let wheelTimer;
+        addEventListener("wheel", (event) => {
+            if (event.ctrlKey) return;   /* keep browser zoom */
+            const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+            if (!delta) return;
+            event.preventDefault();
+            wheelSum += delta;
+            clearTimeout(wheelTimer);
+            wheelTimer = setTimeout(() => { wheelSum = 0; }, 180);
+            if (Math.abs(wheelSum) < SCROLL_PX) return;
+            const target = wheelSum > 0;
+            wheelSum = 0;
+            goFloor(target);
+        }, { passive: false });
+
+        let touchX = 0;
+        let touchY = null;
+        let touchDone = false;
+        addEventListener("touchstart", (event) => {
+            if (event.touches.length !== 1) { touchY = null; return; }
+            touchX = event.touches[0].clientX;
+            touchY = event.touches[0].clientY;
+            touchDone = false;
+        }, { passive: true });
+        addEventListener("touchmove", (event) => {
+            if (touchY === null || touchDone || event.touches.length !== 1) return;
+            const dx = event.touches[0].clientX - touchX;
+            const dy = event.touches[0].clientY - touchY;
+            if (Math.abs(dy) <= Math.abs(dx)) return;   /* sideways keeps footer swipe working */
+            event.preventDefault();
+            if (Math.abs(dy) < SCROLL_PX) return;
+            touchDone = true;
+            goFloor(dy < 0);   /* finger up = next floor down */
+        }, { passive: false });
+        const endTouch = () => { touchY = null; touchDone = false; };
+        addEventListener("touchend", endTouch, { passive: true });
+        addEventListener("touchcancel", endTouch, { passive: true });
 
         /*Fullscreen button: only slides header and footer away, never opens browser fullscreen*/
         const fullBtn = document.getElementById("FullBtn");
