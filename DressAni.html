@@ -21,6 +21,17 @@
             position: relative;
             overflow: hidden;
             min-height: 0;
+            background: #000;   /* shows behind a floor while it swipes away */
+        }
+        /* Two full-stage floor layers: swipe one out, fade the other in */
+        #FirstFloor {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            z-index: 0;
+        }
+        body.Ground #FirstFloor {
+            visibility: hidden;
         }
         #Bg {
             position: absolute;
@@ -120,6 +131,10 @@
         .FloorBtn.Up::before { border-bottom: 28px solid white; }
         body.Ground .FloorBtn.Down { display: none; }
         body.Ground .FloorBtn.Up { display: block; }
+        body.Switching .FloorBtn {
+            opacity: 0;
+            pointer-events: none;
+        }
         /* Fullscreen button (top right): hides header, footer, page arrows and floor arrows */
         .FullBtn {
             position: absolute;
@@ -171,15 +186,15 @@
             opacity: 0;
             pointer-events: none;
         }
-        /* Black fade shown while changing floors */
+        /* Black fade over the stage only (header and footer stay visible) */
         #Fade {
-            position: fixed;
+            position: absolute;
             inset: 0;
             background: #000;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.35s ease;
-            z-index: 999;
+            z-index: 6;
         }
         #Fade.On { opacity: 1; }
         /* Phone fixed Header and Footer */
@@ -228,8 +243,10 @@
         <a href="DressUS.html" class="About" target="_blank" rel="noopener">About Us</a>
     </div>
     <div id="Stage">
-        <video id="Bg" src="BG Animation.mp4" autoplay muted loop playsinline></video>
-        <div id="Msg"></div>
+        <div id="FirstFloor">
+            <video id="Bg" src="BG Animation.mp4" autoplay muted loop playsinline></video>
+            <div id="Msg"></div>
+        </div>
         <div id="GroundFloor"></div>
         <button id="DownBtn" class="FloorBtn Down" aria-label="Go to ground floor"></button>
         <button id="UpBtn" class="FloorBtn Up" aria-label="Go to first floor"></button>
@@ -237,6 +254,7 @@
             <svg class="Enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <svg class="Exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
+        <div id="Fade"></div>
     </div>
     <footer class="bottom">
         <a href="index.html" class="footerbtn"><span>Home</span></a>
@@ -244,7 +262,6 @@
     </footer>
     <button class="FooterArrow Left" type="button" aria-label="Go to previous page" hidden></button>
     <button class="FooterArrow Right" type="button" aria-label="Go to next page" hidden></button>
-    <div id="Fade"></div>
     <script src="footer.js?v=20270102" defer></script>
 
     <script type="module">
@@ -255,6 +272,7 @@
         import { firebaseConfig } from "./firebase-config.js";
 
         const stage = document.getElementById("Stage");
+        const firstFloor = document.getElementById("FirstFloor");
         const groundFloor = document.getElementById("GroundFloor");
         const bg = document.getElementById("Bg");
         const msg = document.getElementById("Msg");
@@ -339,7 +357,7 @@
                 }
             }
 
-            (floor === "ground" ? groundFloor : stage).appendChild(el);
+            (floor === "ground" ? groundFloor : firstFloor).appendChild(el);
 
             const c = {
                 el,
@@ -389,20 +407,32 @@
             }
         });
 
-        /*Floor buttons: fade to black, switch floor, fade back*/
+        /*Floor buttons: swipe the current floor out and fade to black together (0.5s),
+           swap under black, then fade the new floor in*/
         const fade = document.getElementById("Fade");
+        const SWIPE_MS = 500;   /* matches the inline transform transition below */
+        const FADE_MS = 350;    /* matches #Fade transition in the CSS above */
         let moving = false;
         function goFloor(ground) {
-            if (moving) return;
+            if (moving || ground === showGround) return;
             moving = true;
+            document.body.classList.add("Switching");
             fade.classList.add("On");
+            const from = showGround ? groundFloor : firstFloor;
+            from.style.transition = "transform " + SWIPE_MS + "ms ease-in-out";
+            from.style.transform = "translateY(" + (ground ? "-100%" : "100%") + ")";
             setTimeout(() => {
                 showGround = ground;
                 document.body.classList.toggle("Ground", ground);
                 if (ground) bg.pause(); else bg.play().catch(() => {});
-                setTimeout(() => fade.classList.remove("On"), 80);
-                setTimeout(() => { moving = false; }, 450);
-            }, 380);   /* fade takes 0.35s */
+                from.style.transition = "none";
+                from.style.transform = "";
+                fade.classList.remove("On");
+                setTimeout(() => {
+                    document.body.classList.remove("Switching");
+                    moving = false;
+                }, FADE_MS);
+            }, SWIPE_MS);
         }
         document.getElementById("DownBtn").addEventListener("click", () => goFloor(true));
         document.getElementById("UpBtn").addEventListener("click", () => goFloor(false));
