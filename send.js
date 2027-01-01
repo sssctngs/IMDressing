@@ -24,15 +24,12 @@ function preset(part) {
     return (src.match(/(\d+)\.png$/) || [0, "1"])[1];
 }
 
-/* After a successful send: stretch, settle, then drop behind the Sent button and disappear */
+/* After a successful send: stretch, settle, then drop behind the Sent button and disappear.
+   Always plays, even if the computer has "reduce animations" turned on. */
 const EXIT_MS = 1100;   /* matches FigureSent in style.css */
 let exitTimer;
 function playExitAnimation() {
     const parts = [document.querySelector(".Figure"), document.querySelector(".Photo")].filter(Boolean);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        parts.forEach((el) => el.classList.add("Gone"));
-        return;
-    }
     parts.forEach((el) => {
         el.classList.remove("Sent", "Gone");
         void el.offsetWidth;   /* restart the animation if it was already used */
