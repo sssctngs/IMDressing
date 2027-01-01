@@ -91,11 +91,19 @@ const Clothes = [
     { part: "Shoes", items: ["Shoes/Shoes 1.png", "Shoes/Shoes 2.png"] },
 ];
 
+/*Fetch and decode every outfit/bird image at startup so the first tap on an arrow is instant too*/
+const warm = (src) => {
+    const im = new Image();
+    im.src = src;
+    im.decode?.().catch(() => {});
+};
+
 /*Arrow Working*/
 const Left = document.querySelectorAll(".Arrow.Left");
 const Right = document.querySelectorAll(".Arrow.Right");
 
 Clothes.forEach(({ part, items }, i) => {
+    items.forEach(warm);
     if (!items.length) return;
     const img = document.querySelector(".Layer." + part);
     let index = 0;
@@ -115,7 +123,7 @@ const Birds = [
     { color: "blue", src: "Bird/Bird 2.png" },
 ];
 let birdIndex = 0;
-Birds.forEach((b) => { new Image().src = b.src; });   /* have both ready before the arrow is tapped */
+Birds.forEach((b) => warm(b.src));   /* have both ready before the arrow is tapped */
 
 const showBird = (i) => {
     birdIndex = (i + Birds.length) % Birds.length;
