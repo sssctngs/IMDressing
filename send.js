@@ -24,9 +24,30 @@ function preset(part) {
     return (src.match(/(\d+)\.png$/) || [0, "1"])[1];
 }
 
+/*After a successful send the exit animation plays, finishing as the character leaves the box*/
+const DROP_MS = 1100;   /* same length as .Figure.Sent animation (style.css) */
+let sentTimer;
+function sentCharacter() {
+    /* the top photo goes down with the character (in bird mode it is hidden anyway) */
+    const parts = [document.querySelector(".Figure"), document.querySelector(".Photo")].filter(Boolean);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        parts.forEach((el) => el.classList.add("Gone"));
+        return;
+    }
+    parts.forEach((el) => {
+        el.classList.remove("Sent", "Gone");
+        void el.offsetWidth;
+        el.classList.add("Sent");
+    });
+    clearTimeout(sentTimer);
+    sentTimer = setTimeout(() => parts.forEach((el) => el.classList.add("Gone")), DROP_MS);
+}
+
 /*Birds only live on the first floor, so they skip the floor chooser*/
 async function sendCharacter(floor) {
     const photo = document.querySelector("canvas.Photo");
+    const frame = document.querySelector(".Cameraframe");
+    frame.classList.add("Sending");   /* hide arrows/Change and let the drop leave its boxes */
     msg.textContent = "Sending...";
     const bird = document.querySelector(".DressUp").classList.contains("Bird");
     const character = bird
@@ -51,8 +72,10 @@ async function sendCharacter(floor) {
         });
         btn.textContent = "Sent";
         msg.textContent = "Sent! Look at the big screen";
+        sentCharacter();   /* character stretches, then drops out of view */
     } catch (error) {
         console.error(error);
+        frame.classList.remove("Sending");   /* keep the controls if the send failed */
         msg.textContent = "Send failed: " + (error.code || error.message);
         btn.disabled = false;
     }
