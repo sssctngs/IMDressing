@@ -58,9 +58,8 @@
 
     const PRESS_MS = 300;   /* length of ChooserPress; the board starts sliding down after it */
 
-    function pick(button, getAction) {
+    function pick(button, action) {
         if (busy) return;
-        const action = getAction();
         busy = true;
         button.classList.remove("Picking");
         void button.offsetWidth;   /* restart the press if it was already used once */
@@ -71,8 +70,8 @@
         }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : PRESS_MS);
     }
 
-    green.addEventListener("click", () => pick(green, () => greenAction));
-    red.addEventListener("click", () => pick(red, () => redAction));
+    green.addEventListener("click", () => pick(green, greenAction));
+    red.addEventListener("click", () => pick(red, redAction));
     cancelBtn.addEventListener("click", () => close(true));
     backdrop.addEventListener("click", () => close(true));
     addEventListener("keydown", (e) => {

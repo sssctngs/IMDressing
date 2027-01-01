@@ -1,30 +1,39 @@
 const webcamVideo = document.getElementById("webcamVideo");
-let stream = null;
-        
-        navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } }
-        }).then((s) => {
-            stream = s;
-            webcamVideo.srcObject = s;
-        }).catch((error) => {console.error(error);})
+const camOverlay = document.querySelector(".CamOverlay");
+const cameraframe = document.querySelector(".Cameraframe");
+const dressUp = document.querySelector(".DressUp");
+const cameraBtn = document.getElementById("CameraBtn");
+const changeBtn = document.getElementById("ChangeBtn");
+const sendBtn = document.getElementById("SendBtn");
+const birdLayer = document.querySelector(".BirdLayer");
+const birdImg = document.querySelector(".BirdImg");
+const birdFace = document.querySelector(".BirdFace");
 
-/*Zoom: slider, pinch and wheel all set one zoom; the photo crop follows the circle on screen*/
-const Zoom = document.getElementById("Zoom");
+let stream;
+navigator.mediaDevices.getUserMedia({
+    video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } },
+}).then((s) => {
+    stream = s;
+    webcamVideo.srcObject = s;
+}).catch((error) => console.error(error));
+
+/* Zoom: slider, pinch and wheel all set one zoom; the photo crop follows the circle on screen */
+const zoom = document.getElementById("Zoom");
 const setZoom = (z) => {
     z = Math.min(3, Math.max(1, z));
-    Zoom.value = z;
+    zoom.value = z;
     webcamVideo.style.transform = "scaleX(-1) scale(" + z + ")";
 };
-Zoom.addEventListener("input", () => setZoom(+Zoom.value));
+zoom.addEventListener("input", () => setZoom(+zoom.value));
 
-/*Two-finger pinch on the preview*/
+/* Two-finger pinch on the preview */
 const touches = new Map();
 let pinch = null;
 webcamVideo.addEventListener("pointerdown", (e) => {
     touches.set(e.pointerId, e);
     if (touches.size === 2) {
         const [a, b] = [...touches.values()];
-        pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: +Zoom.value };
+        pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: +zoom.value };
     }
 });
 webcamVideo.addEventListener("pointermove", (e) => {
@@ -34,27 +43,30 @@ webcamVideo.addEventListener("pointermove", (e) => {
     const [a, b] = [...touches.values()];
     setZoom(pinch.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d);
 });
-const endTouch = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
+const endTouch = (e) => {
+    touches.delete(e.pointerId);
+    if (touches.size < 2) pinch = null;
+};
 webcamVideo.addEventListener("pointerup", endTouch);
 webcamVideo.addEventListener("pointercancel", endTouch);
 
-/*Mouse wheel / trackpad over the preview*/
+/* Mouse wheel / trackpad over the preview */
 webcamVideo.addEventListener("wheel", (e) => {
     e.preventDefault();
-    setZoom(+Zoom.value - Math.sign(e.deltaY) * 0.1);
+    setZoom(+zoom.value - Math.sign(e.deltaY) * 0.1);
 }, { passive: false });
 
-CameraBtn.addEventListener("click", () => {
+cameraBtn.addEventListener("click", () => {
+    const width = webcamVideo.videoWidth;
+    const height = webcamVideo.videoHeight;
+    if (!width || !height) return;   /* camera not ready yet, nothing to crop */
 
-    const W = webcamVideo.videoWidth, H = webcamVideo.videoHeight;
-    if (!W || !H) return;   // camera not ready yet, nothing to crop
-
-    /*The dashed circle IS the crop: map it back to video pixels (works at any box shape)*/
+    /* The dashed circle is the crop: map it back to video pixels (works at any box shape) */
     const rect = webcamVideo.getBoundingClientRect();
-    const guide = document.querySelector(".CamOverlay").getBoundingClientRect();
-    const scale = Math.max(rect.width / W, rect.height / H);
-    const offX = (W * scale - rect.width) / 2;
-    const offY = (H * scale - rect.height) / 2;
+    const guide = camOverlay.getBoundingClientRect();
+    const scale = Math.max(rect.width / width, rect.height / height);
+    const offX = (width * scale - rect.width) / 2;
+    const offY = (height * scale - rect.height) / 2;
     const size = guide.width / scale;
     const cx = (offX + guide.left - rect.left + guide.width / 2) / scale;
     const cy = (offY + guide.top - rect.top + guide.height / 2) / scale;
@@ -68,39 +80,36 @@ CameraBtn.addEventListener("click", () => {
     ctx.translate(size, 0);   /* flip the photo to match the mirrored preview */
     ctx.scale(-1, 1);
     ctx.drawImage(webcamVideo, cx - size / 2, cy - size / 2, size, size, 0, 0, canvas.width, canvas.height);
-    
-    if (stream) stream.getTracks().forEach(track => track.stop());
+
+    if (stream) stream.getTracks().forEach((track) => track.stop());
     webcamVideo.replaceWith(canvas);
-    document.querySelector(".CamOverlay").remove();
-    document.getElementById("CameraBtn").remove();
+    camOverlay.remove();
+    cameraBtn.remove();
     canvas.classList.add("Photo");
     canvas.style.aspectRatio = canvas.width + " / " + canvas.height;
-    document.querySelector(".BirdFace").src = canvas.toDataURL("image/webp", 0.8);   /* head on the bird preview */
-    document.querySelector(".Cameraframe").classList.add("Captured");
-    document.querySelector(".DressUp").classList.remove("Off");
-    document.getElementById("SendBtn").hidden = false;
-    document.getElementById("ChangeBtn").hidden = false;
-    
+    birdFace.src = canvas.toDataURL("image/webp", 0.8);   /* head on the bird preview */
+    cameraframe.classList.add("Captured");
+    dressUp.classList.remove("Off");
+    sendBtn.hidden = false;
+    changeBtn.hidden = false;
+});
 
-})
-
-/*Add Clothes Here please(Put name as the files name)*/
+/* Add clothes here (use the file names) */
 const Clothes = [
     { part: "Shirt", items: ["Shirt/Shirt 1.png", "Shirt/Shirt 2.png"] },
     { part: "Leggings", items: ["Leg/Leg 1.png", "Leg/Leg 2.png"] },
     { part: "Shoes", items: ["Shoes/Shoes 1.png", "Shoes/Shoes 2.png"] },
 ];
 
-/*Fetch and decode every outfit/bird image at startup so the first tap on an arrow is instant too*/
+/* Fetch and decode every outfit/bird image at startup so the first arrow tap is instant */
 const warm = (src) => {
-    const im = new Image();
-    im.src = src;
-    im.decode?.().catch(() => {});
+    const img = new Image();
+    img.src = src;
+    img.decode?.().catch(() => {});
 };
 
-/*Arrow Working*/
-const Left = document.querySelectorAll(".Arrow.Left");
-const Right = document.querySelectorAll(".Arrow.Right");
+const leftArrows = document.querySelectorAll(".Arrow.Left");
+const rightArrows = document.querySelectorAll(".Arrow.Right");
 
 Clothes.forEach(({ part, items }, i) => {
     items.forEach(warm);
@@ -108,40 +117,41 @@ Clothes.forEach(({ part, items }, i) => {
     const img = document.querySelector(".Layer." + part);
     let index = 0;
     const show = () => { img.src = items[index]; };
+    const step = (delta) => {
+        if (dressUp.classList.contains("Bird")) return;   /* bird arrows only switch birds */
+        index = (index + delta + items.length) % items.length;
+        show();
+    };
     show();
-    Left[i].addEventListener("click", () => { index = (index - 1 + items.length) % items.length; show(); });
-    Right[i].addEventListener("click", () => { index = (index + 1) % items.length; show(); });
+    leftArrows[i].addEventListener("click", () => step(-1));
+    rightArrows[i].addEventListener("click", () => step(1));
 });
 
-/*Character type: Pirate uses the clothes above; Bird uses the two bird pictures*/
-const DressUp = document.querySelector(".DressUp");
-const Cameraframe = document.querySelector(".Cameraframe");
-const BirdLayer = document.querySelector(".BirdLayer");
-const BirdImg = document.querySelector(".BirdImg");
+/* Character type: Pirate uses the clothes above; Bird uses the two bird pictures */
 const Birds = [
     { color: "orange", src: "Bird/Bird.png" },
     { color: "blue", src: "Bird/Bird 2.png" },
 ];
 let birdIndex = 0;
-Birds.forEach((b) => warm(b.src));   /* have both ready before the arrow is tapped */
+Birds.forEach((b) => warm(b.src));
 
 const showBird = (i) => {
     birdIndex = (i + Birds.length) % Birds.length;
-    BirdImg.src = Birds[birdIndex].src;
-    BirdImg.alt = "Bird (" + Birds[birdIndex].color + ")";
-    BirdLayer.dataset.color = Birds[birdIndex].color;
+    birdImg.src = Birds[birdIndex].src;
+    birdImg.alt = "Bird (" + Birds[birdIndex].color + ")";
+    birdLayer.dataset.color = Birds[birdIndex].color;
 };
 
 const setType = (type) => {
-    const bird = type === "bird";
-    DressUp.classList.toggle("Bird", bird);
-    Cameraframe.classList.toggle("Bird", bird);   /* hides the top photo circle */
-    Left[0].setAttribute("aria-label", bird ? "Previous bird" : "Previous shirt");
-    Right[0].setAttribute("aria-label", bird ? "Next bird" : "Next shirt");
+    const isBird = type === "bird";
+    dressUp.classList.toggle("Bird", isBird);
+    cameraframe.classList.toggle("Bird", isBird);   /* hides the top photo circle */
+    leftArrows[0].setAttribute("aria-label", isBird ? "Previous bird" : "Previous shirt");
+    rightArrows[0].setAttribute("aria-label", isBird ? "Next bird" : "Next shirt");
 };
 
-/*Change opens the wooden button chooser: green = pirate, red = bird*/
-document.getElementById("ChangeBtn").addEventListener("click", () => {
+/* Change opens the wooden button chooser: green = pirate, red = bird */
+changeBtn.addEventListener("click", () => {
     window.Chooser.open({
         title: "Choose your character",
         green: { label: "Create a pirate", text: "Pirate", action: () => setType("pirate") },
@@ -149,11 +159,11 @@ document.getElementById("ChangeBtn").addEventListener("click", () => {
     });
 });
 
-/*In bird mode the first arrow pair switches between the two bird pictures.*/
-Left[0].addEventListener("click", () => {
-    if (DressUp.classList.contains("Bird")) showBird(birdIndex - 1);
+/* In bird mode the first arrow pair switches between the two bird pictures. */
+leftArrows[0].addEventListener("click", () => {
+    if (dressUp.classList.contains("Bird")) showBird(birdIndex - 1);
 });
-Right[0].addEventListener("click", () => {
-    if (DressUp.classList.contains("Bird")) showBird(birdIndex + 1);
+rightArrows[0].addEventListener("click", () => {
+    if (dressUp.classList.contains("Bird")) showBird(birdIndex + 1);
 });
 showBird(0);

@@ -1,15 +1,15 @@
-/*Send Button*/
+/* Send button */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
     getFirestore, collection, addDoc, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
-const btn = document.getElementById("SendBtn");
-const msg = document.getElementById("SendMsg");
+const sendBtn = document.getElementById("SendBtn");
+const sendMsg = document.getElementById("SendMsg");
 const db = getFirestore(initializeApp(firebaseConfig));
 
-/*Compress Image*/
+/* Compress the photo to a small square face image */
 function faceDataUrl(photo) {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 200;
@@ -18,17 +18,16 @@ function faceDataUrl(photo) {
     return webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/png");
 }
 
-/*Code for clothing presets*/
+/* Clothing preset number from the current layer image, e.g. "Shirt 2.png" -> "2" */
 function preset(part) {
     const src = document.querySelector(".Layer." + part).getAttribute("src") || "";
     return (src.match(/(\d+)\.png$/) || [0, "1"])[1];
 }
 
-/*After a successful send the exit animation plays, finishing as the character leaves the box*/
-const DROP_MS = 1100;   /* same length as .Figure.Sent animation (style.css) */
-let sentTimer;
-function sentCharacter() {
-    /* the top photo goes down with the character (in bird mode it is hidden anyway) */
+/* After a successful send: stretch, settle, then drop behind the Sent button and disappear */
+const EXIT_MS = 1100;   /* matches FigureSent in style.css */
+let exitTimer;
+function playExitAnimation() {
     const parts = [document.querySelector(".Figure"), document.querySelector(".Photo")].filter(Boolean);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
         parts.forEach((el) => el.classList.add("Gone"));
@@ -36,21 +35,22 @@ function sentCharacter() {
     }
     parts.forEach((el) => {
         el.classList.remove("Sent", "Gone");
-        void el.offsetWidth;
+        void el.offsetWidth;   /* restart the animation if it was already used */
         el.classList.add("Sent");
     });
-    clearTimeout(sentTimer);
-    sentTimer = setTimeout(() => parts.forEach((el) => el.classList.add("Gone")), DROP_MS);
+    clearTimeout(exitTimer);
+    exitTimer = setTimeout(() => parts.forEach((el) => el.classList.add("Gone")), EXIT_MS);
 }
 
-/*Birds only live on the first floor, so they skip the floor chooser*/
+/* Birds always go to the first floor, so they skip the floor chooser */
 async function sendCharacter(floor) {
     const photo = document.querySelector("canvas.Photo");
     const frame = document.querySelector(".Cameraframe");
-    frame.classList.add("Sending");   /* hide arrows/Change and let the drop leave its boxes */
-    msg.textContent = "Sending...";
-    const bird = document.querySelector(".DressUp").classList.contains("Bird");
-    const character = bird
+    const isBird = document.querySelector(".DressUp").classList.contains("Bird");
+    frame.classList.add("Sending");   /* hide editing controls and let the drop leave its boxes */
+    sendMsg.textContent = "Sending...";
+
+    const character = isBird
         ? {
             face: faceDataUrl(photo),
             type: "bird",
@@ -65,38 +65,42 @@ async function sendCharacter(floor) {
             shoes: preset("Shoes"),
             floor,
         };
+
     try {
         await addDoc(collection(db, "characters"), {
             ...character,
             createdAt: serverTimestamp(),
         });
-        btn.textContent = "Sent";
-        msg.textContent = "Sent! Look at the big screen";
-        sentCharacter();   /* character stretches, then drops out of view */
+        sendBtn.textContent = "Sent";
+        sendMsg.textContent = "Sent! Look at the big screen";
+        playExitAnimation();
     } catch (error) {
         console.error(error);
         frame.classList.remove("Sending");   /* keep the controls if the send failed */
-        msg.textContent = "Send failed: " + (error.code || error.message);
-        btn.disabled = false;
+        sendMsg.textContent = "Send failed: " + (error.code || error.message);
+        sendBtn.disabled = false;
     }
 }
 
-btn.addEventListener("click", () => {
+sendBtn.addEventListener("click", () => {
     const photo = document.querySelector("canvas.Photo");
     if (!photo) {
-        msg.textContent = "Take a photo first.";
+        sendMsg.textContent = "Take a photo first.";
         return;
     }
-    btn.disabled = true;
-    msg.textContent = "";
-    if (document.querySelector(".DressUp").classList.contains("Bird")) sendCharacter("first");
-    else window.Chooser.open({
-        title: "Choose your floor",
-        green: { label: "First floor", text: "First floor", action: () => sendCharacter("first") },
-        red: { label: "Ground floor", text: "Ground floor", action: () => sendCharacter("ground") },
-        onCancel: () => {
-            btn.disabled = false;
-            msg.textContent = "";
-        },
-    });
+    sendBtn.disabled = true;
+    sendMsg.textContent = "";
+    if (document.querySelector(".DressUp").classList.contains("Bird")) {
+        sendCharacter("first");
+    } else {
+        window.Chooser.open({
+            title: "Choose your floor",
+            green: { label: "First floor", text: "First floor", action: () => sendCharacter("first") },
+            red: { label: "Ground floor", text: "Ground floor", action: () => sendCharacter("ground") },
+            onCancel: () => {
+                sendBtn.disabled = false;
+                sendMsg.textContent = "";
+            },
+        });
+    }
 });
