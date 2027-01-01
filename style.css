@@ -249,7 +249,6 @@ body{
     display: flex;
     flex-direction: column;
     align-items: center;
-    overflow: hidden;   /* stays inside the outfit box until Sending releases it */
 }
 .DressUp.Off{
     display: none;
@@ -497,12 +496,8 @@ body{
     height: 100%;
     object-fit: contain;
 }
-/* On captured pages let the photo and character leave their boxes so both slide
-   past the Send button and vanish behind the footer at the bottom of the wood. */
+/* On captured pages let the photo down so it can slide past the Send button with the character. */
 .Cameraframe.Captured .CamView{
-    overflow: visible;
-}
-.Cameraframe.Sending .DressUp{
     overflow: visible;
 }
 /* While sending, editing controls clear away and the drop passes behind the Send button. */
