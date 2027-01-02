@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap">
-    <link rel="stylesheet" href="style.css?v=20270111">
+    <link rel="stylesheet" href="style.css?v=20270113">
     <title>I'M Dressing Up - Big Screen</title>
     <style>
         /* Header */
@@ -66,6 +66,7 @@
             width: 48%;
             transform: translateX(-50%);
             border-radius: 50%;
+            z-index: 4;         /* face stays in front of every clothing layer (shirt is 3) */
         }
         /* Bird: box matches Bird/Bird.png (579x630); body shrunk again by 20% */
         .Char.Bird {
@@ -77,7 +78,6 @@
             left: 74.093%;
             width: 53.293%;     /* 31.0875% * 1.2 / 0.7: face 20% bigger on screen, bird 30% smaller */
             transform: translate(-50%, -50%);
-            z-index: 2;
         }
         /* Ground floor pirates: 17% smaller than the first floor */
         #GroundFloor .Char {
@@ -263,7 +263,7 @@
     </footer>
     <button class="FooterArrow Left" type="button" aria-label="Go to previous page" hidden></button>
     <button class="FooterArrow Right" type="button" aria-label="Go to next page" hidden></button>
-    <script src="footer.js?v=20270111" defer></script>
+    <script src="footer.js?v=20270113" defer></script>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";

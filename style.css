@@ -497,25 +497,20 @@ body{
     left: 50%;
     width: min(100cqw, calc(100cqh * 2 / 3));
     aspect-ratio: 2 / 3;
-    transform: translate(-50%, -50%) scale(1.2075);   /* 1.15 * 1.05: clothes another 5% bigger */
+    transform: translate(-50%, -50%) scale(1.45);   /* computer: clothes 20% bigger than the old 1.2075 */
     transform-origin: 50% 50%;
 }
 /* Face photo top-centre of the outfit, so the shirt neck covers its lower edge (same as .Char .Face). */
 .Outfit .Photo{
     position: absolute;
-    top: calc(-6.464% + 4.14px);   /* 40px up, then lowered 5px on screen */
+    top: calc(-1.195% + 3.45px);   /* touches the shirt neck, then lowered 5px on screen */
     left: 50%;
-    width: 48%;
+    width: 40.015%;   /* desktop: same face size on screen as before while the clothes grew */
     height: auto;
     margin: 0;
     transform: translateX(-50%);
     border-radius: 50%;
     z-index: 4;   /* face stays in front of every clothing layer */
-}
-@media (min-width: 601px) and (min-aspect-ratio: 3/4){
-    .Outfit .Photo{
-        top: calc(-7.279% + 4.14px);   /* 45px up, then lowered 5px on screen */
-    }
 }
 /* On captured pages let the photo down so it can slide past the Send button with the character. */
 .Cameraframe.Captured .CamView{
@@ -617,15 +612,15 @@ body{
     border-width: 18px 0;
     cursor: pointer;
 }
-/* Arrow centres line up with the visible middle of each garment (clothes scaled 1.2075x). */
+/* Arrow centres line up with the visible middle of each garment; script.js refines --arrow-top per size. */
 .Arrows .Arrow:nth-child(1){
-    top: 39.8%;
+    top: var(--arrow-top, 37.6%);
 }
 .Arrows .Arrow:nth-child(2){
-    top: 64.2%;
+    top: var(--arrow-top, 67%);
 }
 .Arrows .Arrow:nth-child(3){
-    top: 81.8%;
+    top: var(--arrow-top, 88.2%);
 }
 .DressUp.Bird .Arrow:nth-child(1){
     top: 50%;
@@ -769,7 +764,6 @@ body{
         transform: translate(-50%, -50%) scale(1.59691875);
     }
     .Outfit .Photo{
-        width: 40.015%;   /* keeps the on-screen face at +5%, not +15% like the clothes */
         top: calc(-1.195% + 3.13px);   /* keeps the face touching the shirt neck, then lowered 5px on screen */
     }
     /* Arrow centres follow the larger phone outfit; script.js refines --arrow-top per phone size. */

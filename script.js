@@ -168,13 +168,12 @@ const setType = (type) => {
     alignArrows();
 };
 
-/* Phone: centre each arrow on its garment for the actual screen size (wider phones cap the outfit width differently). */
-const phoneLayout = matchMedia("(max-width: 600px), (max-aspect-ratio: 3/4)");
+/* Centre each arrow on its garment for the actual screen size (same for computer and phone). */
 const garmentMid = [994.5, 1482, 1832.5];   /* garment centres in the 1600x2400 outfit art */
 function alignArrows() {
     const outfit = document.querySelector(".Outfit");
     const boxes = document.querySelectorAll(".Arrows");
-    if (!phoneLayout.matches || !outfit || getComputedStyle(outfit).display === "none") {
+    if (!outfit || dressUp.classList.contains("Off") || dressUp.classList.contains("Bird")) {
         boxes.forEach((box) => box.querySelectorAll(".Arrow").forEach((a) => a.style.removeProperty("--arrow-top")));
         return;
     }
