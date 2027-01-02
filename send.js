@@ -18,10 +18,11 @@ function faceDataUrl(photo) {
     return webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/png");
 }
 
-/* Clothing preset number from the current layer image, e.g. "Shirt 2.png" -> "2" */
+/* Clothes code from the selected layer image: P_B_shirt1.PNG -> "PB1", P_G_leg2.PNG -> "PG2" */
 function preset(part) {
     const src = document.querySelector(".Layer." + part).getAttribute("src") || "";
-    return (src.match(/(\d+)\.png$/) || [0, "1"])[1];
+    const match = src.match(/P_([BG])_[^/]*?(\d)\.PNG$/i);
+    return match ? "P" + match[1].toUpperCase() + match[2] : "PB1";
 }
 
 /* After a successful send: stretch, settle, then drop behind the Sent button and disappear.
@@ -29,7 +30,7 @@ function preset(part) {
 const EXIT_MS = 1100;   /* matches FigureSent in style.css */
 let exitTimer;
 function playExitAnimation() {
-    const parts = [document.querySelector(".Figure"), document.querySelector(".Photo")].filter(Boolean);
+    const parts = [document.querySelector(".Figure")].filter(Boolean);   /* face canvas is inside the figure now */
     parts.forEach((el) => {
         el.classList.remove("Sent", "Gone");
         void el.offsetWidth;   /* restart the animation if it was already used */
@@ -57,9 +58,9 @@ async function sendCharacter(floor) {
         : {
             face: faceDataUrl(photo),
             type: "pirate",
-            clothes: preset("Shirt"),
-            leggings: preset("Leggings"),
-            shoes: preset("Shoes"),
+            clothes: preset("Shirt"),       /* kept field names for existing Firestore rules */
+            leggings: preset("Pants"),
+            shoes: preset("Leg"),
             floor,
         };
 

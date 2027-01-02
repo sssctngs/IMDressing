@@ -87,18 +87,35 @@ cameraBtn.addEventListener("click", () => {
     cameraBtn.remove();
     canvas.classList.add("Photo");
     canvas.style.aspectRatio = canvas.width + " / " + canvas.height;
+    document.querySelector(".Outfit").appendChild(canvas);   /* face sits on the shirt neck like the big screen */
     birdFace.src = canvas.toDataURL("image/webp", 0.8);   /* head on the bird preview */
     cameraframe.classList.add("Captured");
     dressUp.classList.remove("Off");
     sendBtn.hidden = false;
     changeBtn.hidden = false;
+    alignArrows();
 });
 
-/* Add clothes here (use the file names) */
+/* Add clothes here (use the file names); P_B presets first, then P_G */
 const Clothes = [
-    { part: "Shirt", items: ["Shirt/Shirt 1.png", "Shirt/Shirt 2.png"] },
-    { part: "Leggings", items: ["Leg/Leg 1.png", "Leg/Leg 2.png"] },
-    { part: "Shoes", items: ["Shoes/Shoes 1.png", "Shoes/Shoes 2.png"] },
+    { part: "Shirt", items: [
+        "Shirt/P_B_shirt1.PNG",
+        "Shirt/P_B_shirt2.PNG",
+        "Shirt/P_G_Shirt1.PNG",
+        "Shirt/P_G_shirt2.PNG",
+    ] },
+    { part: "Pants", items: [
+        "Pants/P_B_pants1.PNG",
+        "Pants/P_B_pants2.PNG",
+        "Pants/P_G_pants1.PNG",
+        "Pants/P_G_pants2.PNG",
+    ] },
+    { part: "Leg", items: [
+        "Leg/P_B_Leg1.PNG",
+        "Leg/P_B_leg2.PNG",
+        "Leg/P_G_leg1.PNG",
+        "Leg/P_G_leg2.PNG",
+    ] },
 ];
 
 /* Fetch and decode every outfit/bird image at startup so the first arrow tap is instant */
@@ -148,7 +165,29 @@ const setType = (type) => {
     cameraframe.classList.toggle("Bird", isBird);   /* hides the top photo circle */
     leftArrows[0].setAttribute("aria-label", isBird ? "Previous bird" : "Previous shirt");
     rightArrows[0].setAttribute("aria-label", isBird ? "Next bird" : "Next shirt");
+    alignArrows();
 };
+
+/* Phone: centre each arrow on its garment for the actual screen size (wider phones cap the outfit width differently). */
+const phoneLayout = matchMedia("(max-width: 600px), (max-aspect-ratio: 3/4)");
+const garmentMid = [994.5, 1482, 1832.5];   /* garment centres in the 1600x2400 outfit art */
+function alignArrows() {
+    const outfit = document.querySelector(".Outfit");
+    const boxes = document.querySelectorAll(".Arrows");
+    if (!phoneLayout.matches || !outfit || getComputedStyle(outfit).display === "none") {
+        boxes.forEach((box) => box.querySelectorAll(".Arrow").forEach((a) => a.style.removeProperty("--arrow-top")));
+        return;
+    }
+    const o = outfit.getBoundingClientRect();
+    boxes.forEach((box) => {
+        const b = box.getBoundingClientRect();
+        box.querySelectorAll(".Arrow").forEach((arrow, i) => {
+            arrow.style.setProperty("--arrow-top", (o.top - b.top + garmentMid[i] / 2400 * o.height) + "px");
+        });
+    });
+}
+addEventListener("resize", alignArrows);
+alignArrows();
 
 /* Change opens the wooden button chooser: green = pirate, red = bird */
 changeBtn.addEventListener("click", () => {

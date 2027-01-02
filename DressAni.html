@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap">
-    <link rel="stylesheet" href="style.css?v=20270102">
+    <link rel="stylesheet" href="style.css?v=20270111">
     <title>I'M Dressing Up - Big Screen</title>
     <style>
         /* Header */
@@ -46,7 +46,7 @@
             position: absolute;
             bottom: 0;          /* per walking line: set from LANES below */
             left: 0;
-            height: 31.5%;      /* Animation area height (10% smaller than 35%) */
+            height: calc(31.5% * 1.2075);      /* Animation area height, clothes 20.75% bigger (1.15 * 1.05) */
             aspect-ratio: 0.67; /* Fixed aspect ratio */
             z-index: 1;
             will-change: transform;
@@ -81,7 +81,7 @@
         }
         /* Ground floor pirates: 17% smaller than the first floor */
         #GroundFloor .Char {
-            height: 26.15%;     /* 31.5% * 0.83 */
+            height: calc(31.5% * 1.2075 * 0.83);
         }
         #Msg {
             position: absolute;
@@ -227,13 +227,13 @@
                 font-size: 18.4px;
             }
             .Char {
-                height: 40.5%;  /* 45% * 0.9 */
+                height: calc(40.5% * 1.2075);  /* 45% * 0.9, clothes 20.75% bigger */
             }
             .Char.Bird {
                 height: 15.97%; /* 19.96% * 0.8 */
             }
             #GroundFloor .Char {
-                height: 33.62%; /* 40.5% * 0.83 */
+                height: calc(33.62% * 1.2075); /* 40.5% * 0.83, clothes 20.75% bigger */
             }
         }
     </style>
@@ -263,7 +263,7 @@
     </footer>
     <button class="FooterArrow Left" type="button" aria-label="Go to previous page" hidden></button>
     <button class="FooterArrow Right" type="button" aria-label="Go to next page" hidden></button>
-    <script src="footer.js?v=20270102" defer></script>
+    <script src="footer.js?v=20270111" defer></script>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -281,8 +281,27 @@
 
         /*Max characters on screen*/
         const MAX = 40;                                    
-        const LAYERS = [["shoes", "Shoes", 1], ["leggings", "Leg", 2], ["clothes", "Shirt", 3]];
-        const PRESET = /^[12]$/;                           
+        const LAYERS = [
+            ["shoes", 1, {
+                PB1: "Leg/P_B_Leg1.PNG",
+                PB2: "Leg/P_B_leg2.PNG",
+                PG1: "Leg/P_G_leg1.PNG",
+                PG2: "Leg/P_G_leg2.PNG",
+            }, "Shoes/Shoes"],
+            ["leggings", 2, {
+                PB1: "Pants/P_B_pants1.PNG",
+                PB2: "Pants/P_B_pants2.PNG",
+                PG1: "Pants/P_G_pants1.PNG",
+                PG2: "Pants/P_G_pants2.PNG",
+            }, "Leg/Leg"],
+            ["clothes", 3, {
+                PB1: "Shirt/P_B_shirt1.PNG",
+                PB2: "Shirt/P_B_shirt2.PNG",
+                PG1: "Shirt/P_G_Shirt1.PNG",
+                PG2: "Shirt/P_G_shirt2.PNG",
+            }, "Shirt/Shirt"],
+        ];
+        const OLD_PRESET = /^[12]$/;                       /* presets saved before P_B/P_G names */
         const FACE = /^data:image\/(webp|png);base64,/;  
         const BIRD_COLOR = /^(blue|orange)$/;
         const BIRD_IMAGES = { orange: "Bird/Bird.png", blue: "Bird/Bird 2.png" };
@@ -348,12 +367,14 @@
                 body.src = BIRD_IMAGES[data.color];
                 el.appendChild(body);
             } else {
-                for (const [field, file, z] of LAYERS) {
-                    if (!PRESET.test(String(data[field]))) continue;
+                for (const [field, z, images, oldBase] of LAYERS) {
+                    const preset = String(data[field]);
+                    const src = images[preset] || (OLD_PRESET.test(preset) ? oldBase + " " + preset + ".png" : "");
+                    if (!src) continue;
                     const img = new Image();
                     img.className = "Body";
                     img.style.zIndex = z;
-                    img.src = file + "/" + file + " " + data[field] + ".png";
+                    img.src = src;
                     el.appendChild(img);
                 }
             }

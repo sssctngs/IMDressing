@@ -236,11 +236,6 @@ body{
 .Cameraframe.Captured{
     padding: 30px 0 50px;
 }
-.Cameraframe .Photo{
-    width: 40%;
-    height: auto;
-    margin: 0 auto;
-}
 .DressUp{
     width: 100%;
     flex: 1;
@@ -471,9 +466,7 @@ body{
     position: absolute;
     top: 0;
     height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
+    width: 30px;
 }
 .Arrows:first-child{
     right: calc(100% + 24px);
@@ -488,6 +481,7 @@ body{
     flex: 0 0 auto;
     aspect-ratio: 749 / 734;
     max-width: 95%;
+    container-type: size;
 }
 .Figure img{
     position: absolute;
@@ -496,9 +490,37 @@ body{
     height: 100%;
     object-fit: contain;
 }
+/* Clothes + face art box (1600x2400 = 2:3); scales as one piece like .Char on the big screen. */
+.Outfit{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(100cqw, calc(100cqh * 2 / 3));
+    aspect-ratio: 2 / 3;
+    transform: translate(-50%, -50%) scale(1.2075);   /* 1.15 * 1.05: clothes another 5% bigger */
+    transform-origin: 50% 50%;
+}
+/* Face photo top-centre of the outfit, so the shirt neck covers its lower edge (same as .Char .Face). */
+.Outfit .Photo{
+    position: absolute;
+    top: calc(-6.464% + 4.14px);   /* 40px up, then lowered 5px on screen */
+    left: 50%;
+    width: 48%;
+    height: auto;
+    margin: 0;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    z-index: 4;   /* face stays in front of every clothing layer */
+}
+@media (min-width: 601px) and (min-aspect-ratio: 3/4){
+    .Outfit .Photo{
+        top: calc(-7.279% + 4.14px);   /* 45px up, then lowered 5px on screen */
+    }
+}
 /* On captured pages let the photo down so it can slide past the Send button with the character. */
 .Cameraframe.Captured .CamView{
     overflow: visible;
+    height: 40cqw;   /* keeps the face's old slot so the outfit stays the same size */
 }
 /* While sending, editing controls clear away and the drop passes behind the Send button. */
 .Cameraframe.Sending .Arrows,
@@ -546,6 +568,9 @@ body{
 .DressUp.Bird .Layer{
     display: none;
 }
+.DressUp.Bird .Outfit{
+    display: none;
+}
 .DressUp.Bird .BirdLayer{
     display: block;
 }
@@ -572,13 +597,17 @@ body{
 .Layer.Shirt{
     z-index: 3;
 }
-.Layer.Leggings{
+.Layer.Pants{
     z-index: 2;
 }
-.Layer.Shoes{
+.Layer.Leg{
     z-index: 1;
 }
 .Arrow{
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
     width: 0;
     height: 0;
     padding: 0;
@@ -587,6 +616,19 @@ body{
     border-color: transparent;
     border-width: 18px 0;
     cursor: pointer;
+}
+/* Arrow centres line up with the visible middle of each garment (clothes scaled 1.2075x). */
+.Arrows .Arrow:nth-child(1){
+    top: 39.8%;
+}
+.Arrows .Arrow:nth-child(2){
+    top: 64.2%;
+}
+.Arrows .Arrow:nth-child(3){
+    top: 81.8%;
+}
+.DressUp.Bird .Arrow:nth-child(1){
+    top: 50%;
 }
 .Arrow.Left{
     border-right: 30px solid white;
@@ -677,10 +719,8 @@ body{
     .Cameraframe.Captured{
         padding: 15px 0 35px;
     }
-    .Cameraframe .Photo{
-        /* 76% of the outfit's max width (column - 110px), so head-to-body stays the
-           same at any phone width instead of drifting when the column gets wide */
-        width: calc((100cqw - 110px) * 0.76);
+    .Cameraframe.Captured .CamView{
+        height: calc((100cqw - 110px) * 0.76);   /* matches the old phone photo slot */
     }
     .DressUp{
         margin-top: 8px;
@@ -705,7 +745,14 @@ body{
     }
     /* Phone: clothing arrows stay on the wood, nudged 7px further in than the old outward position. */
     .Arrows{
-        position: static;
+        position: relative;
+        flex: 0 0 23px;
+        width: 23px;
+    }
+    .Arrows:first-child,
+    .Arrows:last-child{
+        left: auto;
+        right: auto;
     }
     .Arrows:first-child{
         transform: translateX(2px);
@@ -717,14 +764,38 @@ body{
         flex: 0 0 auto;
         max-width: calc(100% - 110px);
     }
+    /* Phone only: clothes another 15% bigger (1.388625 * 1.15); face another 5% bigger on screen. */
+    .Outfit{
+        transform: translate(-50%, -50%) scale(1.59691875);
+    }
+    .Outfit .Photo{
+        width: 40.015%;   /* keeps the on-screen face at +5%, not +15% like the clothes */
+        top: calc(-1.195% + 3.13px);   /* keeps the face touching the shirt neck, then lowered 5px on screen */
+    }
+    /* Arrow centres follow the larger phone outfit; script.js refines --arrow-top per phone size. */
+    .Arrows{
+        z-index: 2;   /* stays above the enlarged outfit so every arrow can be tapped */
+    }
+    .Arrows .Arrow:nth-child(1){
+        top: var(--arrow-top, 36.3%);
+    }
+    .Arrows .Arrow:nth-child(2){
+        top: var(--arrow-top, 68.8%);
+    }
+    .Arrows .Arrow:nth-child(3){
+        top: var(--arrow-top, 92.1%);
+    }
+    /* Phone arrows 15% smaller, centred in their tap columns. */
     .Arrow{
-        border-width: 14px 0;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        border-width: 11.9px 0;
     }
     .Arrow.Left{
-        border-right: 23px solid white;
+        border-right: 19.55px solid white;
     }
     .Arrow.Right{
-        border-left: 23px solid white;
+        border-left: 19.55px solid white;
     }
     /* Phone footer arrows: real buttons fixed over the bar's side edges so a tap goes
        to the neighbouring page; hidden unless there is a page in that direction. */
